@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use function PHPUnit\Framework\returnArgument;
+use Illuminate\Support\Facades\DB;
+use App\Models\Post;
+use App\Models\User;
 
 class PostController extends Controller
 {
@@ -12,12 +14,12 @@ class PostController extends Controller
      */
     public function index()
     {
-         $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
-        return view('posts.index', ['posts'=> $posts]);
+        //DB facade
+        // $posts = DB::table('posts')->get();
+
+        //Eloquant
+        $posts = Post::simplePaginate(5);
+        return view('posts.index', compact('posts'));
     }
 
     /**
@@ -25,7 +27,7 @@ class PostController extends Controller
      */
     public function create()
     {
-        $creators = ['Ahmed', 'Mona', 'Ali', 'Sara'];
+        $creators = User::all(); 
         return view('posts.create', compact('creators'));
     }
 
@@ -34,27 +36,31 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-         $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
+        
+        // DB::table('posts')->insert(
+        //     [
+        //     'title' => $request->title,
+        //     'description' => $request->description,
+        //     'created_at' => '2025-08-01',
+        //     'posted_by' => $request->post_creator
+        //     ]
+        //     );
 
-        $newId = count($posts) + 1;
+        //Eloquant
+        // $post = new Post();
+        // $post->title = $request->title;
+        //  $post->description = $request->description;
+        //  $post->posted_by = $request->post_creator;
+        //  $post->save();
 
-        $newPost = [
-            'id' => $newId,
+        //mass assignment
+        Post::create([
             'title' => $request->title,
             'description' => $request->description,
-            'created_at' => '2025-08-01',
-            'post_creator' => $request->post_creator
-        ];
-
-        $posts[] = $newPost;
-        return view('posts.index', ['posts'=> $posts]);
-
-        // return redirect()->route('posts.index')->with('success', 'Post Created!');
-        // return view('posts.index');
+            'user_id' => $request->post_creator
+        ]);
+    
+        return redirect()->route('posts.index')->with('success', 'Post Created!');
     }
 
     /**
@@ -62,17 +68,16 @@ class PostController extends Controller
      */
     public function show(string $id)
     {
-         $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
+        //DB facade
+        // $post = Db::table('posts')->where('id', $id)->firstOrFail();
 
-        foreach($posts as $post){
-            if($post['id']== $id){
-                return view('posts.show', compact('post'));
-            }
-        }
+        //Eloquant
+        $post = Post::findOrFail($id);
+        // if(!$post) {
+        //     return "Post not found";
+        // }
+            return view('posts.show', compact('post'));
+        
     }
 
     /**
@@ -80,18 +85,10 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-         $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
-        $creators = ['Ahmed', 'Mona', 'Ali', 'Sara'];
-
-        foreach($posts as $post){
-            if($post['id']== $id){
-                return view('posts.edit', compact('post', 'creators'));
-            }
-        }
+       $post = DB::table('posts')->where('id', $id)->firstOrFail();
+       $creators = User::all();
+        return view('posts.edit', compact('post', 'creators'));
+       
     }
 
     /**
@@ -99,21 +96,23 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
-        foreach ($posts as &$post) {
-            if ($post['id'] == $id) {
-                $post['title'] = $request->title;
-                $post['description'] = $request->description;
-                break;
-            }
-        }
-        return view('posts.index', ['posts'=> $posts]);
-             
-        // return redirect()->route('posts.index')->with('success', 'Post Updated!');
+        //DB facade
+        //  $posts = DB::table('posts')->where('id', $id)->update(
+        //     [
+        //         'title' => $request->title,
+        //         'description' => $request->description,
+        //         'posted_by' => $request->post_creator
+        //     ]
+        //  );
+
+         //eloquant
+         $post = Post::findOrFail($id);
+         $post->title = $request->title;
+         $post->description = $request->description;
+         $post->user_id = $request->post_creator;
+         $post->save();
+                     
+        return redirect()->route('posts.index')->with('success', 'Post Updated!');
         // return $request;
     }
 
@@ -122,15 +121,10 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        $posts = [
-            ['id' => 1, 'title' => 'Learn PHP', 'description' => 'Basic PHP', 'post_creator' => 'Ahmed', 'created_at' => '2025-08-01'],
-            ['id' => 2, 'title' => 'Learn Laravel', 'description' => 'Laravel basics', 'post_creator' => 'Mona', 'created_at' => '2025-08-05'],
-            ['id' => 3, 'title' => 'Vue.js Intro', 'description' => 'Design Patterns', 'post_creator' => 'Ali', 'created_at' => '2025-08-10']
-        ];
-        $posts = array_filter($posts, function ($post) use ($id) {
-            return $post['id'] != $id;
-        });
-        // return redirect()->route('posts.index')->with('success', 'Post Deleted');
-        return view('posts.index', ['posts'=> $posts]);
+        // DB::table('posts')->where('id', $id)->delete();
+
+        Post::findOrFail($id)->delete();
+
+        return redirect()->route('posts.index')->with('success', 'Post Deleted');
     }
 }

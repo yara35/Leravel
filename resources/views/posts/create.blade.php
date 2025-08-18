@@ -17,7 +17,7 @@
     <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-black">Post Creator</label>
         <select name="post_creator" class="form-control">
             @foreach($creators as $creator)
-                <option value="{{ $creator }}">{{ $creator }}</option>
+                <option value="{{ $creator->id }}">{{ $creator->name }}</option>
             @endforeach
         </select>
       </div>

@@ -11,7 +11,7 @@
         </a>
     </div>
 @if(session('success'))
-    <div class="alert alert-success">
+    <div class="bg-green-400 text-white">
         {{ session('success') }}
     </div>
 @endif
@@ -30,20 +30,20 @@
             <tbody>
                 @foreach($posts as $post)
                     <tr class="border-b hover:bg-gray-100">
-                        <td class="px-4 py-2">{{ $post['id'] }}</td>
-                        <td class="px-4 py-2">{{ $post['title'] }}</td>
-                        <td class="px-4 py-2">{{ $post['post_creator'] }}</td>
-                        <td class="px-4 py-2">{{ $post['created_at'] }}</td>
+                        <td class="px-4 py-2">{{ $post->id }}</td>
+                        <td class="px-4 py-2">{{ $post->title }}</td>
+                        <td class="px-4 py-2" >{{ $post->user->name }}</td>
+                        <td class="px-4 py-2">{{ $post->created_at->diffForHumans() }}</td>
                         <td class="px-4 py-2 flex justify-center gap-2">
-                            <a href="{{ route('posts.show', $post['id']) }}" 
+                            <a href="{{ route('posts.show', $post->id) }}" 
                                class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition">
                                 View
                             </a>
-                            <a href="{{ route('posts.edit', $post['id']) }}" 
+                            <a href="{{ route('posts.edit', $post->id) }}" 
                                class="px-3 py-1 bg-yellow-500 text-white rounded-lg text-sm hover:bg-yellow-600 transition">
                                 Edit
                             </a>
-                            <form action="{{ route('posts.destroy', $post['id']) }}" method="POST">
+                            <form action="{{ route('posts.destroy', $post->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" 
@@ -56,5 +56,7 @@
                 @endforeach
             </tbody>
         </table>
+        {{ $posts->links() }}
+
     </div>
 @endsection

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\UserController;
 
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 
@@ -14,3 +15,4 @@ Route::put('/posts/{id}', [PostController::class, 'update'])->name('posts.update
 Route::delete('/posts/{id}', [PostController::class, 'destroy'])->name('posts.destroy');
 
 // Route::resource('posts', PostController::class);
+Route::resource('users', UserController::class);
