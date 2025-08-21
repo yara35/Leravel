@@ -1,10 +1,10 @@
-@extends('layouts.app')
-
-@section('title', 'Posts')
-
-@section('content')
+<x-app-layout>
+<x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('All Posts') }}
+        </h2>
+    </x-slot>
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-bold">All Posts</h2>
         <a href="{{ route('posts.create') }}" 
            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
             Create Post
@@ -33,9 +33,9 @@
                         <td class="px-4 py-2">{{ $post->id }}</td>
                         <td class="px-4 py-2">{{ $post->title }}</td>
                         <td class="px-4 py-2" >{{ $post->user->name }}</td>
-                        <td class="px-4 py-2">{{ $post->created_at->diffForHumans() }}</td>
+                        <td class="px-4 py-2">{{ $post->created_at}}</td>
                         <td class="px-4 py-2 flex justify-center gap-2">
-                            <a href="{{ route('posts.show', $post->id) }}" 
+                            <a href="{{ route('posts.show', $post->slug) }}" 
                                class="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition">
                                 View
                             </a>
@@ -59,4 +59,5 @@
         {{ $posts->links() }}
 
     </div>
-@endsection
+</x-app-layout>
+

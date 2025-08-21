@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Attribute;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Post;
 use App\Models\User;
-
+use App\Http\Requests\PostStoreRequest;
+use Str;
 class PostController extends Controller
 {
     /**
@@ -34,7 +37,7 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PostStoreRequest $request)
     {
         
         // DB::table('posts')->insert(
@@ -53,11 +56,14 @@ class PostController extends Controller
         //  $post->posted_by = $request->post_creator;
         //  $post->save();
 
+        $validated = $request->validated();
+
         //mass assignment
         Post::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'user_id' => $request->post_creator
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'user_id' => $validated['user_id'],
+            'slug' => Str::slug($validated['title'], '-')
         ]);
     
         return redirect()->route('posts.index')->with('success', 'Post Created!');
@@ -66,17 +72,19 @@ class PostController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $slug)
     {
         //DB facade
         // $post = Db::table('posts')->where('id', $id)->firstOrFail();
 
         //Eloquant
-        $post = Post::findOrFail($id);
+        $post = Post::where('slug', $slug)->firstOrFail();
         // if(!$post) {
         //     return "Post not found";
         // }
-            return view('posts.show', compact('post'));
+        $creators = User::all();
+        $comments = $post->comments()->with('user')->get();
+            return view('posts.show', compact('post', 'creators', 'comments'));
         
     }
 
@@ -94,7 +102,7 @@ class PostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(PostStoreRequest $request, string $id)
     {
         //DB facade
         //  $posts = DB::table('posts')->where('id', $id)->update(
@@ -106,11 +114,18 @@ class PostController extends Controller
         //  );
 
          //eloquant
-         $post = Post::findOrFail($id);
-         $post->title = $request->title;
-         $post->description = $request->description;
-         $post->user_id = $request->post_creator;
-         $post->save();
+        //  $post = Post::findOrFail($id);
+        //  $post->title = $request->title;
+        //  $post->description = $request->description;
+        //  $post->user_id = $request->post_creator;
+        //  $post->save();
+
+        $validated = $request->validated();
+        Post::where('id',$id)->update([
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'user_id' => $validated['user_id']
+        ]);
                      
         return redirect()->route('posts.index')->with('success', 'Post Updated!');
         // return $request;
@@ -126,5 +141,40 @@ class PostController extends Controller
         Post::findOrFail($id)->delete();
 
         return redirect()->route('posts.index')->with('success', 'Post Deleted');
+    }
+
+    public function trashed(){
+        $posts = Post::onlyTrashed()->get();
+        return view('posts.trashed', compact('posts'));
+    }
+
+    public function restore($id){
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->restore();
+        
+        return redirect()->route('posts.index')->with('success', 'Post Restored');
+    }
+
+    public function forceDelete($id){
+        $post = Post::onlyTrashed()->findOrFail($id);
+        $post->forceDelete();
+        $comments = $post->comments()->get();
+        foreach ($comments as $comment)
+            {
+                $comment->forceDelete();
+            }
+        return redirect()->route('posts.index')->with('success', 'Post Permanently Deleted');
+    }
+
+    protected function createdAt():Attribute
+    {
+    //      return new Attribute(
+    //     get: fn ($value) => Carbon::parse($value)->format('Y-m-d H:i:s')
+    // );
+    return new Attribute(
+        function ($value) {
+            return Carbon::parse($value)->format('Y-m-d H:i:s');
+        }
+    );
     }
 }

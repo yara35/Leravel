@@ -23,6 +23,8 @@
                         <!-- Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-white/5 hover:text-white" -->
                         <!-- <a href="/posts" aria-current="page" class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white">Posts</a> -->
                         <a href="{{route('posts.index')}}" aria-current="page" class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white">Posts</a>
+                        <a href="{{route('posts.trashed')}}" aria-current="page" class="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white">Trashed_Posts</a>
+
                     </div>
                     </div>
                 </div>

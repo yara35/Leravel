@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Post>
@@ -16,10 +18,12 @@ class PostFactory extends Factory
      */
     public function definition(): array
     {
+        $title = $this->faker->sentence;
         return [
-            'title' => "test factory",
-            'description' => "test content",
-            'user_id' => 1, // Assuming you have a UserFactory
+            'title' => $title,
+            'description' => $this->faker->paragraph,
+            'user_id' => User::factory(), // Assuming you have a UserFactory
+            'slug' => Str::slug($title),
         ];
     }
 }

@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'is_admin', 
     ];
 
     /**
@@ -49,5 +50,10 @@ class User extends Authenticatable
     function posts()
     {
         return $this->hasmany(Post::class);
+    }
+
+    function comments()
+    {
+        return $this->hasmany(Comment::class);
     }
 }
