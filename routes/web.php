@@ -19,17 +19,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::controller(PostController::class)->group(function () {
-        Route::get('/posts', 'index')->name('posts.index');
-        Route::get('/posts/create', 'create')->name('posts.create');
-        Route::post('/posts', 'store')->name('posts.store');
-        Route::get('/posts/trashed', 'trashed')->name('posts.trashed');
-        Route::get('/posts/{id}/force-delete', 'forceDelete')->name('posts.forceDelete');
-        Route::get('/posts/{id}/restore', 'restore')->name('posts.restore');
-        Route::get('/posts/{id}/edit', 'edit')->name('posts.edit');
-        Route::put('/posts/{id}', 'update')->name('posts.update');
-        Route::delete('/posts/{id}', 'destroy')->name('posts.destroy');
-        Route::get('/posts/{id}', 'show')->name('posts.show');
+    Route::prefix('/posts')->controller(PostController::class)->group(function () {
+        Route::get('/', 'index')->name('posts.index');
+        Route::get('/create', 'create')->name('posts.create');
+        Route::post('/', 'store')->name('posts.store');
+        Route::get('/trashed', 'trashed')->name('posts.trashed');
+        Route::get('/{id}/force-delete', 'forceDelete')->name('posts.forceDelete');
+        Route::get('/{id}/restore', 'restore')->name('posts.restore');
+        Route::get('/{id}/edit', 'edit')->name('posts.edit');
+        Route::put('/{id}', 'update')->name('posts.update');
+        Route::delete('/{id}', 'destroy')->name('posts.destroy');
+        Route::get('/{id}', 'show')->name('posts.show');
     });
         
 

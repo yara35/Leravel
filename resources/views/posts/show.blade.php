@@ -12,16 +12,24 @@
 @endif
 <div class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100">
     <div class="card-body">
-        <h4 class="mb-2 text-2xl font-bold tracking-tight text-gray-900">{{ $post->title}}</h4>
+        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900">{{ $post->title}}</h5>
+        <div class="mb-4 flex flex-row justify-between">
+            <p class="font-normal text-gray-700"> {{ $post->user->name }}</p>
+            <p class="font-normal text-gray-700"> {{ $post->created_at }}</p>
+        </div>
+        
+        
+        @if($post->image_url )
+            <img src="{{ $post->image_url }}" alt="Post Image" class="mb-4 rounded-lg">
+             <p><strong>Original Image Name:</strong> {{ $post->original_image_name }}</p>
+        @endif
         <p class="font-normal text-gray-700">{{ $post->description }}</p>
-        <p class="font-normal text-gray-700"><strong>Post Creator:</strong> {{ $post->user->name }}</p>
-        <p class="font-normal text-gray-700"><strong>Created At:</strong> {{ $post->created_at }}</p>
     </div>
     
     <form action="{{ route('comments.store', $post->slug) }}" method="POST">
         @csrf
          <div class="mb-5">
-            <label class="block mb-2 text-sm font-medium text-gray-900">Post Creator</label>
+            <label class="block mb-2 mt-2 text-sm font-medium text-gray-700">Users:</label>
             <select name="post_creator" class="form-control">
                 @foreach($creators as $creator)
                     <option value="{{ $creator->id }}">{{ $creator->name }}</option>
@@ -41,10 +49,11 @@
     <form action="{{ route('posts.destroy', $post->id) }}" method="POST">
         @csrf
         @method('DELETE')
-        <button type="submit" 
-                class="px-3 py-1 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700 transition">
-            Delete
-        </button>
+        <x-button type="submit" class="bg-red-600 hover:bg-red-700">
+            Delete Post
+            
+        </x-button>
+       
     </form>
 </div>
 

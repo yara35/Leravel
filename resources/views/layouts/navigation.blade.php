@@ -22,6 +22,9 @@
                         <x-nav-link :href="route('posts.trashed')" :active="request()->routeIs('posts.trashed')">
                             {{ __('Trashed Posts') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.index')">
+                            {{ __('Users List') }}
+                        </x-nav-link>
                     @endif
                 </div>
             </div>

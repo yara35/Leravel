@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Attribute;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Post;
@@ -58,11 +59,23 @@ class PostController extends Controller
 
         $validated = $request->validated();
 
+        $imagePath = null;
+        $originalName = null;
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+
+            $imagePath = $file->store('images/posts', 'public');
+
+            $originalName = $file->getClientOriginalName();
+        }
         //mass assignment
         Post::create([
             'title' => $validated['title'],
             'description' => $validated['description'],
             'user_id' => $validated['user_id'],
+            'image_path' => $imagePath,
+            'original_image_name' => $originalName,
             'slug' => Str::slug($validated['title'], '-')
         ]);
     
@@ -119,12 +132,25 @@ class PostController extends Controller
         //  $post->description = $request->description;
         //  $post->user_id = $request->post_creator;
         //  $post->save();
+        $post = Post::findOrFail($id);
+        if($request->hasFile('image') && $post->image_path){
+           // Delete the old image if it exists
+            Storage::disk('public')->delete($post->image_path);    
+        }
+
 
         $validated = $request->validated();
+        $originalName = null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $originalName = $file->getClientOriginalName();
+        }
         Post::where('id',$id)->update([
             'title' => $validated['title'],
             'description' => $validated['description'],
-            'user_id' => $validated['user_id']
+            'user_id' => $validated['user_id'],
+            'image_path'=> $request->hasFile('image') ? $request->file('image')->store('images/posts', 'public') : $post->image_path,
+            'original_image_name' => $originalName,
         ]);
                      
         return redirect()->route('posts.index')->with('success', 'Post Updated!');
@@ -149,6 +175,7 @@ class PostController extends Controller
     }
 
     public function restore($id){
+        // $this->authorize('restore', Post::class);
         $post = Post::onlyTrashed()->findOrFail($id);
         $post->restore();
         
@@ -157,6 +184,10 @@ class PostController extends Controller
 
     public function forceDelete($id){
         $post = Post::onlyTrashed()->findOrFail($id);
+        if($post->image_path && Storage::disk('public')->exists($post->image_path)){
+            Storage::disk('public')->delete($post->image_path);
+        }
+
         $post->forceDelete();
         $comments = $post->comments()->get();
         foreach ($comments as $comment)

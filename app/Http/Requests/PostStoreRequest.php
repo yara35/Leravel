@@ -26,6 +26,7 @@ class PostStoreRequest extends FormRequest
             'title' => ['required', 'min:3', 'max:100', 'unique:posts,title', new TitleUpperCase],
             'description' => ['required','min:5'],
             'user_id' => ['required', 'exists:users,id'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'], 
         ];
     }
 
@@ -43,7 +44,8 @@ class PostStoreRequest extends FormRequest
             'user_id.required' => 'The user is required.',
             'description.max'=> 'The description may not be greater than 1000 characters.',
             'description.string'=> 'The description must be a string.',
-            'title.string'=> 'The title must be a string.'
+            'title.string'=> 'The title must be a string.',
+            'image.image' => 'The image must be an image file.',
             
         ];
     } 
